@@ -186,10 +186,13 @@ class WorkerLoRAManager:
 
     def add_dummy_lora(self, lora_request: LoRARequest, rank: int) -> bool:
         if lora_request.lora_int_id in self.list_adapters():
+            logger.info("Before return False")
             return False
         if isinstance(self._cached_dummy_lora, LoRAModel):
+            logger.info("Before _cached_dummy_lora.clone")
             dummy_lora = self._cached_dummy_lora.clone(lora_request.lora_int_id)
         else:
+            logger.info("Before create_dummy_lora")
             dummy_lora = self._adapter_manager.create_dummy_lora(
                 lora_request.lora_int_id, rank, self.embedding_modules
             )
