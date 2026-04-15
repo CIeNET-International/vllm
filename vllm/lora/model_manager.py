@@ -545,7 +545,7 @@ class LoRAModelManager:
                     )
                     model.loras[module_name + ".base_layer"] = lora
                 else:
-                    logger.info(f"Before create_dummy_lora_weights else {type(module.lora_a_stacked)}")
+                    logger.info(f"Before create_dummy_lora_weights else lora_a_stacked type {type(module.lora_a_stacked)} ")
                     lora = LoRALayerWeights.create_dummy_lora_weights(
                         module_name,
                         module.lora_a_stacked[0].shape[-1],
