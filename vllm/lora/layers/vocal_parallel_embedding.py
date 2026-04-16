@@ -4,6 +4,7 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import traceback
 from transformers import PretrainedConfig
 
 from vllm.config.lora import LoRAConfig
@@ -49,6 +50,13 @@ class VocabParallelEmbeddingWithLoRA(BaseLayerWithLoRA):
             self.embeddings_weights = None
 
         logger.info(f"Before lora_a_stacked created device = {self.base_layer.weight.device} ")
+        def nested_function():
+            # Capture current call stack
+            stack_list = traceback.format_stack()
+            stack_str = "".join(stack_list)
+            logger.info(f"Current Stack Trace:\n{stack_str}")
+        nested_function()
+
         self.lora_a_stacked = torch.zeros(
             (
                 max_loras,
