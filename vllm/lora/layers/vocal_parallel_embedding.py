@@ -48,6 +48,7 @@ class VocabParallelEmbeddingWithLoRA(BaseLayerWithLoRA):
             self.embeddings_slice = None
             self.embeddings_weights = None
 
+        logger.info(f"Before lora_a_stacked created device = {self.base_layer.weight.device} ")
         self.lora_a_stacked = torch.zeros(
             (
                 max_loras,
