@@ -517,6 +517,7 @@ class LoRAModelManager:
                             if hasattr(module.base_layer, "embedding_dim")
                             else module.base_layer.weight.shape[0]
                         )
+                    logger.info(f"Before create_dummy_lora_weights {type(module.lora_a_stacked)}")
                     lora = LoRALayerWeights.create_dummy_lora_weights(
                         module_name,
                         input_dim,
@@ -529,6 +530,7 @@ class LoRAModelManager:
                 elif module.__class__.__name__ == "FusedMoE3DWithLoRA":
                     # Case for 3D moe model
                     # w2
+                    logger.info(f"Before create_dummy_lora_weights FusedMoE3DWithLoRA w2 {type(module.w2_lora_a_stacked)}")
                     lora = LoRALayerWeights.create_dummy_lora_weights(
                         module_name,
                         module.w2_input_size,
@@ -539,6 +541,7 @@ class LoRAModelManager:
                     )
                     model.loras[module_name] = lora
                     # w13
+                    logger.info(f"Before create_dummy_lora_weights FusedMoE3DWithLoRA w13 {type(module.w13_lora_a_stacked)}")
                     lora = LoRALayerWeights.create_dummy_lora_weights(
                         module_name,
                         module.w13_input_size,
@@ -550,6 +553,7 @@ class LoRAModelManager:
                     )
                     model.loras[module_name + ".base_layer"] = lora
                 else:
+                    logger.info(f"Before create_dummy_lora_weights else lora_a_stacked type {type(module.lora_a_stacked)} ")
                     lora = LoRALayerWeights.create_dummy_lora_weights(
                         module_name,
                         module.lora_a_stacked[0].shape[-1],

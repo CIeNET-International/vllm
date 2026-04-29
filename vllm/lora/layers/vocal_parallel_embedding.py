@@ -4,15 +4,18 @@
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+import traceback
 from transformers import PretrainedConfig
 
 from vllm.config.lora import LoRAConfig
+from vllm.logger import init_logger
 from vllm.model_executor.custom_op import maybe_get_oot_by_class
 from vllm.model_executor.layers.vocab_parallel_embedding import VocabParallelEmbedding
 from vllm.platforms import current_platform
 
 from .base import BaseLayerWithLoRA
 
+logger = init_logger(__name__)
 
 class VocabParallelEmbeddingWithLoRA(BaseLayerWithLoRA):
     def __init__(self, base_layer: VocabParallelEmbedding) -> None:
@@ -46,6 +49,14 @@ class VocabParallelEmbeddingWithLoRA(BaseLayerWithLoRA):
             self.embeddings_slice = None
             self.embeddings_weights = None
 
+        logger.info(f"Before lora_a_stacked created device = {self.base_layer.weight.device} ")
+        def nested_function():
+            # Capture current call stack
+            stack_list = traceback.format_stack()
+            stack_str = "".join(stack_list)
+            logger.info(f"Current Stack Trace:\n{stack_str}")
+        nested_function()
+
         self.lora_a_stacked = torch.zeros(
             (
                 max_loras,
@@ -53,7 +64,7 @@ class VocabParallelEmbeddingWithLoRA(BaseLayerWithLoRA):
                 lora_config.max_lora_rank,
             ),
             dtype=lora_config.lora_dtype,
-            device=self.base_layer.weight.device,
+            device="cpu", #self.base_layer.weight.device,
         )
         self.lora_b_stacked = torch.zeros(
             (
@@ -63,7 +74,7 @@ class VocabParallelEmbeddingWithLoRA(BaseLayerWithLoRA):
                 lora_config.max_lora_rank,
             ),
             dtype=lora_config.lora_dtype,
-            device=self.base_layer.weight.device,
+            device="cpu", #self.base_layer.weight.device,
         )
         self.lora_a_stacked_2d = self.lora_a_stacked.view(
             self.lora_a_stacked.shape[0] * self.lora_a_stacked.shape[1],
@@ -85,7 +96,8 @@ class VocabParallelEmbeddingWithLoRA(BaseLayerWithLoRA):
         self.reset_lora(index)
         # NOTE self.lora_a_stacked is row-major, and lora_a is col-major,
         # so we need transpose here
-
+        logger.info(f"Before transpose self.lora_a_stacked type {type(self.lora_a_stacked)} ")
+        logger.info(f"Before transpose lora_a type {type(lora_a)} ")
         self.lora_a_stacked[index, : lora_a.shape[1], : lora_a.shape[0]].copy_(
             lora_a.T, non_blocking=True
         )

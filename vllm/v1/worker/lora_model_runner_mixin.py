@@ -116,11 +116,12 @@ class LoRAModelRunnerMixin:
                 )
                 for lora_id in range(1, num_loras + 1)
             }
-
+            logger.info("Before self.lora_manager.dummy_lora_cache")
             with self.lora_manager.dummy_lora_cache():
                 # Add the dummy LoRAs here so _set_active_loras doesn't try to
                 # load from disk.
                 for lr in lora_requests:
+                    logger.info("Before self.lora_manager.add_dummy_lora")
                     self.lora_manager.add_dummy_lora(lr, rank=lora_warmup_rank)
 
                 yield

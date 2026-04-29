@@ -98,7 +98,7 @@ class LogitsProcessorWithLoRA(BaseLayerWithLoRA):
                 self.hidden_size,
             ),
             dtype=lora_config.lora_dtype,
-            device=self.device,
+            device="cpu",  #self.device,
         )
         self.lora_b_stacked = torch.zeros(
             (
@@ -108,7 +108,7 @@ class LogitsProcessorWithLoRA(BaseLayerWithLoRA):
                 lora_config.max_lora_rank,
             ),
             dtype=lora_config.lora_dtype,
-            device=self.device,
+            device="cpu", # self.device,
         )
 
         if self.sharded_to_full_mapping is not None:
